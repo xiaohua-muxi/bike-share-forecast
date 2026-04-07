@@ -91,7 +91,7 @@ def load_model_and_predict():
         for i in range(0, len(X_test_tensor), batch_size):
             batch_x = X_test_tensor[i:i + batch_size]
             batch_pred = model(batch_x)
-            batch_pred = torch.clamp(batch_pred, min=0.0)
+            # batch_pred = torch.clamp(batch_pred, min=0.0)
             y_pred_list.append(batch_pred.cpu().numpy())
 
     y_pred_norm = np.concatenate(y_pred_list, axis=0)

@@ -146,7 +146,7 @@ class MMoE(nn.Module):
         # ===================== 【改动 2】再加一个 Dropout
         self.dropout = nn.Dropout(0.1)
 
-        self.task_head = nn.Linear(hidden_dim * 2, hidden_dim)
+        # self.task_head = nn.Linear(hidden_dim * 2, hidden_dim)
 
     def forward(self, x):
         expert_outs = [e(x) for e in self.experts]
@@ -160,7 +160,7 @@ class MMoE(nn.Module):
             # ===================== 【改动 2 位置】专家融合后 → Dropout → 任务头
             fused = self.dropout(fused)
 
-            task_outputs.append(self.task_head(fused))
+            task_outputs.append(fused)
         return task_outputs
 
 # ===================== 最终模型 =====================
@@ -168,8 +168,8 @@ class MMoE_AM_BiLSTM(nn.Module):
     def __init__(self, input_dim=11, hidden_dim=64, num_experts=4):
         super().__init__()
         self.mmoe = MMoE(input_dim, hidden_dim, num_experts)
-        self.fc_in = nn.Linear(hidden_dim, 1)
-        self.fc_out = nn.Linear(hidden_dim, 1)
+        self.fc_in = nn.Linear(hidden_dim * 2, 1)
+        self.fc_out = nn.Linear(hidden_dim * 2, 1)
 
     def forward(self, x):
         pred_inflow, pred_outflow = self.mmoe(x)
@@ -180,3 +180,5 @@ class MMoE_AM_BiLSTM(nn.Module):
         return torch.cat([inflow, outflow], dim=-1)
 
 __all__ = ["MMoE_AM_BiLSTM"]
+
+

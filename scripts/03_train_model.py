@@ -264,3 +264,4 @@ def train_model(train_loader, test_loader, input_dim):
 if __name__ == "__main__":
     train_loader, test_loader, input_dim = load_data()
     train_model(train_loader, test_loader, input_dim)
+
