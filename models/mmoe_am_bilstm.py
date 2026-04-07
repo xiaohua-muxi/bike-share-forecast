@@ -99,7 +99,7 @@ class AM_BiLSTM_Expert(nn.Module):
         )
 
         # ===================== 【改动 1】加 Dropout 层
-        # self.dropout = nn.Dropout(0.1)
+        self.dropout = nn.Dropout(0.1)
 
         self.attn = nn.Sequential(
             nn.Linear(hidden_dim * 2, hidden_dim),
@@ -111,7 +111,7 @@ class AM_BiLSTM_Expert(nn.Module):
         lstm_out, _ = self.bilstm(x)
 
         # ===================== 【改动 1 位置】LSTM输出 → Dropout → Attention
-        # lstm_out = self.dropout(lstm_out)
+        lstm_out = self.dropout(lstm_out)
 
         attn_score = self.attn(lstm_out)
         # 加了以后两个任务产生差距
@@ -152,7 +152,7 @@ class MMoE(nn.Module):
         ])
 
         # ===================== 【改动 2】再加一个 Dropout
-        # self.dropout = nn.Dropout(0.1)
+        self.dropout = nn.Dropout(0.1)
 
         # self.task_head = nn.Linear(hidden_dim * 2, hidden_dim)
 
@@ -166,7 +166,7 @@ class MMoE(nn.Module):
             fused = torch.sum(g * expert_outs, dim=1)
 
             # ===================== 【改动 2 位置】专家融合后 → Dropout → 任务头
-            # fused = self.dropout(fused)
+            fused = self.dropout(fused)
 
             task_outputs.append(fused)
         return task_outputs
