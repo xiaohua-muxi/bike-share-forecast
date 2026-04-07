@@ -144,7 +144,7 @@ logging.basicConfig(
 # ===================== 配置项（仅修正路径拼接，参数不变） =====================
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 BATCH_SIZE = 64
-EPOCHS = 50
+EPOCHS = 60
 LR = 0.001
 HIDDEN_DIM = 64
 NUM_EXPERTS = 4
@@ -182,9 +182,28 @@ def load_data():
 
 # ===================== 训练逻辑 =====================
 def train_model(train_loader, test_loader, input_dim):
-    from models.mmoe_am_bilstm import MMoE_AM_BiLSTM
 
-    model = MMoE_AM_BiLSTM(
+    # 原版（0.3左右）
+    # from models.mmoe_am_bilstm import MMoE_AM_BiLSTM
+    #
+    # model = MMoE_AM_BiLSTM(
+    #     input_dim=input_dim,
+    #     hidden_dim=HIDDEN_DIM,
+    #     num_experts=NUM_EXPERTS
+    # ).to(DEVICE)
+
+    # 简单版（0.25左右）
+    # from models.simple_lstm import SimpleBiTaskLSTM
+    #
+    # model = SimpleBiTaskLSTM(
+    #     input_dim=input_dim,
+    #     hidden_dim=HIDDEN_DIM  # 你原来的参数，完全兼容
+    # ).to(DEVICE)
+
+    # 原架构修改版(0.32左右)
+    from models.mmoe_am_bilstm_2 import MMoE_AM_BiLSTM_Improved
+
+    model = MMoE_AM_BiLSTM_Improved(
         input_dim=input_dim,
         hidden_dim=HIDDEN_DIM,
         num_experts=NUM_EXPERTS
@@ -238,7 +257,7 @@ def train_model(train_loader, test_loader, input_dim):
                 loss = criterion(inflow_pred, inflow_true) + criterion(outflow_pred, outflow_true)
                 test_loss += loss.item() * batch_x.size(0)
 
-        avg_test_loss = test_loss / len(train_loader.dataset)
+        avg_test_loss = test_loss / len(test_loader.dataset)
         scheduler.step(avg_test_loss)
 
         # 输出（干净、不混乱）
