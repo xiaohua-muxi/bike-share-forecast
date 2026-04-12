@@ -1,0 +1,11 @@
+# 忽略整个数据文件夹
+data/
+
+# 忽略模型文件
+models/*.pth
+models/*.pkl
+
+# 忽略日志
+*.log
+__pycache__/
+*.pyc
