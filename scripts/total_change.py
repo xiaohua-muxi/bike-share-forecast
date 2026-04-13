@@ -28,10 +28,11 @@ logging.basicConfig(level=logging.INFO, handlers=[file_handler, console_handler]
 # ===================== 配置项 =====================
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 BATCH_SIZE = 64
-EPOCHS = 60
-LR = 0.003               # 适当提高学习率
+EPOCHS = 30
+LR = 0.002
 HIDDEN_DIM = 128
-EMBEDDING_DIM = 16        # 站点 Embedding 维度
+# EMBEDDING_DIM = 16        # 站点 Embedding 维度
+EMBEDDING_DIM = 24
 
 DATA_DIR = r"E:\d2l-zh\bike_share_forecast\data"
 MODEL_SAVE_PATH = os.path.join(DATA_DIR, "..", "models", "best_lstm_with_embedding.pth")
@@ -189,12 +190,19 @@ def train_model(train_loader, test_loader, input_dim, num_stations, scaler_y):
     from models.total_change_2 import MMoE_AM_BiLSTM_Emb
 
     # ===================== 【修改 2】初始化新模型 =====================
+    # model = MMoE_AM_BiLSTM_Emb(
+    #     num_stations=num_stations,
+    #     embedding_dim=EMBEDDING_DIM,
+    #     input_dim=input_dim,  # 15 维，自动匹配
+    #     hidden_dim=HIDDEN_DIM,
+    #     num_experts=4  # MMoE 专家数
+    # ).to(DEVICE)
     model = MMoE_AM_BiLSTM_Emb(
         num_stations=num_stations,
         embedding_dim=EMBEDDING_DIM,
-        input_dim=input_dim,  # 15 维，自动匹配
+        input_dim=input_dim,
         hidden_dim=HIDDEN_DIM,
-        num_experts=4  # MMoE 专家数
+        num_experts=6  # 从4改为6
     ).to(DEVICE)
 
     # 使用 SmoothL1Loss (Huber) 对异常值更鲁棒

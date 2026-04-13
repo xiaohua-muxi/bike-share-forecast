@@ -10,7 +10,7 @@ class AM_BiLSTM_Expert(nn.Module):
         self.bilstm = nn.LSTM(
             input_size=input_dim,
             hidden_size=hidden_dim,
-            num_layers=1,
+            num_layers=2,
             bidirectional=True,
             batch_first=True,
             dropout=0.2
